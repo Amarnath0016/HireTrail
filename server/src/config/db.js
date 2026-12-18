@@ -2,17 +2,21 @@
 
 import mongoose from 'mongoose';
 
-// Connects to MongoDB if a connection string is configured so the API can store and read data.
+// Connects to MongoDB and exits the process on failure so the API does not run without a database.
 async function connectDatabase() {
-  const mongoUri = process.env.MONGO_URI;
+  try {
+    const mongoUri = process.env.MONGO_URI;
 
-  if (!mongoUri) {
-    console.warn('MONGO_URI is not set. Skipping database connection.');
-    return;
+    if (!mongoUri) {
+      throw new Error('MONGO_URI is not defined in environment variables');
+    }
+
+    const connection = await mongoose.connect(mongoUri);
+    console.log(`MongoDB connected: ${connection.connection.host}`);
+  } catch (error) {
+    console.error('MongoDB connection error:', error.message);
+    process.exit(1);
   }
-
-  await mongoose.connect(mongoUri);
-  console.log('Connected to MongoDB');
 }
 
 export default connectDatabase;

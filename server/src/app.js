@@ -2,6 +2,7 @@
 
 import cors from 'cors';
 import express from 'express';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import healthRoutes from './routes/healthRoutes.js';
 
 const app = express();
@@ -15,5 +16,9 @@ app.use(
 app.use(express.json());
 
 app.use('/api/health', healthRoutes);
+
+// Catch unmatched routes first, then send all errors through the JSON error handler.
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
