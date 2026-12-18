@@ -1,0 +1,25 @@
+/* Base global styles for the HireTrail React client. */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  color: #1f2937;
+  background-color: #f9fafb;
+}
+
+.app-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.app-container h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
