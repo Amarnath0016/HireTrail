@@ -43,6 +43,14 @@ const getStats = asyncHandler(async function getStatsHandler(req, res) {
           { $match: { followUpDate: { $gte: startOfToday, $lte: sevenDaysFromNow } } },
           { $count: 'count' },
         ],
+
+        // Sub-pipeline 5: Fetch up to 5 upcoming follow-ups sorted soonest first for the dashboard list.
+        upcomingFollowUpList: [
+          { $match: { followUpDate: { $gte: startOfToday, $lte: sevenDaysFromNow } } },
+          { $sort: { followUpDate: 1 } },
+          { $limit: 5 },
+          { $project: { company: 1, role: 1, status: 1, followUpDate: 1 } },
+        ],
       },
     },
   ]);
@@ -58,6 +66,7 @@ const getStats = asyncHandler(async function getStatsHandler(req, res) {
   const totalApplications = aggregationResult.totalCount[0]?.count || 0;
   const addedLast7Days = aggregationResult.addedLast7Days[0]?.count || 0;
   const upcomingFollowUps = aggregationResult.upcomingFollowUps[0]?.count || 0;
+  const upcomingFollowUpList = aggregationResult.upcomingFollowUpList || [];
 
   res.status(200).json({
     success: true,
@@ -66,6 +75,7 @@ const getStats = asyncHandler(async function getStatsHandler(req, res) {
       totalApplications,
       addedLast7Days,
       upcomingFollowUps,
+      upcomingFollowUpList,
     },
   });
 });

@@ -6,6 +6,7 @@ import ApplicationCard from '../components/ApplicationCard.jsx';
 import ApplicationForm from '../components/ApplicationForm.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import Pagination from '../components/Pagination.jsx';
+import StatsSection from '../components/StatsSection.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const PAGE_SIZE = 6;
@@ -29,6 +30,7 @@ function DashboardPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState(null);
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0);
 
   // Delays search API requests until the user stops typing for 350ms.
   useEffect(() => {
@@ -118,7 +120,12 @@ function DashboardPage() {
     setEditingApplication(null);
   }
 
-  // Saves a new or edited application to the API, closes the modal, and refreshes the list.
+  // Increments statsRefreshKey so StatsSection detects the prop change and re-fetches GET /api/stats.
+  function refreshStats() {
+    setStatsRefreshKey((prev) => prev + 1);
+  }
+
+  // Saves a new or edited application to the API, closes the modal, and refreshes both list and stats.
   async function handleSaveApplication(formData) {
     if (editingApplication) {
       await api.put(`/applications/${editingApplication._id}`, formData);
@@ -128,9 +135,11 @@ function DashboardPage() {
 
     handleCloseModal();
     await fetchApplications();
+    // Refresh stats after create or update so summary cards, chart, and follow-ups stay accurate.
+    refreshStats();
   }
 
-  // Deletes an application by ID and refreshes the current view.
+  // Deletes an application by ID and refreshes both the application list and stats.
   async function handleDeleteApplication(applicationId) {
     setErrorMessage('');
 
@@ -143,6 +152,8 @@ function DashboardPage() {
       } else {
         await fetchApplications();
       }
+      // Refresh stats after deletion so totals and chart counts drop immediately.
+      refreshStats();
     } catch (error) {
       const apiMessage = error.response?.data?.message;
       setErrorMessage(apiMessage || 'Failed to delete application.');
@@ -174,6 +185,8 @@ function DashboardPage() {
           </button>
         </div>
       </header>
+
+      <StatsSection refreshTrigger={statsRefreshKey} />
 
       <FilterBar
         searchValue={searchInput}
