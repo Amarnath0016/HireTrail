@@ -122,7 +122,7 @@ const updateApplication = asyncHandler(async function updateApplicationHandler(r
   const application = await Application.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
     updates,
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
 
   if (!application) {
