@@ -3,6 +3,7 @@
 import { Router } from 'express';
 import { body, param, query } from 'express-validator';
 import {
+  SORT_OPTIONS,
   createApplication,
   deleteApplication,
   getApplicationById,
@@ -45,10 +46,23 @@ const createValidation = [
 ];
 
 const listValidation = [
+  query('search').optional().isString().withMessage('Search must be text').trim(),
   query('status')
-    .optional()
+    .optional({ values: 'falsy' })
     .isIn(APPLICATION_STATUSES)
     .withMessage('Status filter must be wishlist, applied, interview, offer, or rejected'),
+  query('page')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('Page must be a positive integer'),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 100 })
+    .withMessage('Limit must be between 1 and 100'),
+  query('sort')
+    .optional({ values: 'falsy' })
+    .isIn(Object.keys(SORT_OPTIONS))
+    .withMessage('Invalid sort option'),
 ];
 
 const idValidation = [param('id').isMongoId().withMessage('Invalid application ID')];

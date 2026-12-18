@@ -16,6 +16,19 @@ const UPDATABLE_FIELDS = [
   'followUpDate',
 ];
 
+const SORT_OPTIONS = {
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  '-createdAt': { createdAt: -1 },
+  createdAt: { createdAt: 1 },
+  company: { company: 1 },
+  '-company': { company: -1 },
+  appliedDate: { appliedDate: 1 },
+  '-appliedDate': { appliedDate: -1 },
+  followUpDate: { followUpDate: 1 },
+  '-followUpDate': { followUpDate: -1 },
+};
+
 // Creates a new application owned by the logged-in user so every record is tied to an account.
 const createApplication = asyncHandler(async function createApplicationHandler(req, res) {
   const applicationData = {
@@ -40,8 +53,13 @@ const createApplication = asyncHandler(async function createApplicationHandler(r
   });
 });
 
-// Returns all applications belonging to the logged-in user, newest first.
+// Returns paginated, filtered, and sorted applications belonging to the logged-in user.
 const getApplications = asyncHandler(async function getApplicationsHandler(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+  const sortBy = SORT_OPTIONS[req.query.sort] || SORT_OPTIONS.newest;
+
   // Ownership check: scope the query to req.user._id so users only see their own applications.
   const filter = { user: req.user._id };
 
@@ -49,12 +67,26 @@ const getApplications = asyncHandler(async function getApplicationsHandler(req, 
     filter.status = req.query.status;
   }
 
-  const applications = await Application.find(filter).sort({ createdAt: -1 });
+  if (req.query.search) {
+    // Escape regex special characters so search terms like "C++" do not cause a RegExp error.
+    const escapedSearch = req.query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = new RegExp(escapedSearch, 'i');
+    filter.$or = [{ company: searchRegex }, { role: searchRegex }];
+  }
+
+  const [applications, total] = await Promise.all([
+    Application.find(filter).sort(sortBy).skip(skip).limit(limit),
+    Application.countDocuments(filter),
+  ]);
+
+  const totalPages = Math.ceil(total / limit);
 
   res.status(200).json({
     success: true,
-    count: applications.length,
-    applications,
+    data: applications,
+    total,
+    page,
+    totalPages,
   });
 });
 
@@ -122,6 +154,7 @@ const deleteApplication = asyncHandler(async function deleteApplicationHandler(r
 });
 
 export {
+  SORT_OPTIONS,
   createApplication,
   getApplications,
   getApplicationById,
