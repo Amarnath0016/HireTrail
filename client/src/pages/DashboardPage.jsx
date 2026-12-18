@@ -1,6 +1,6 @@
 // Protected dashboard page that coordinates fetching, filtering, creating, editing, and deleting applications.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/axios.js';
 import ApplicationCard from '../components/ApplicationCard.jsx';
 import ApplicationForm from '../components/ApplicationForm.jsx';
@@ -31,6 +31,7 @@ function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState(null);
   const [statsRefreshKey, setStatsRefreshKey] = useState(0);
+  const activeFetchControllerRef = useRef(null);
 
   // Delays search API requests until the user stops typing for 350ms.
   useEffect(() => {
@@ -47,6 +48,14 @@ function DashboardPage() {
 
   // Fetches the current page of applications matching the active search, status, and sort filters.
   const fetchApplications = useCallback(async () => {
+    // Cancel any previous in-flight list request so older responses cannot overwrite newer state.
+    if (activeFetchControllerRef.current) {
+      activeFetchControllerRef.current.abort();
+    }
+
+    const controller = new AbortController();
+    activeFetchControllerRef.current = controller;
+
     setIsLoading(true);
     setErrorMessage('');
 
@@ -65,20 +74,33 @@ function DashboardPage() {
         params.status = statusFilter;
       }
 
-      const response = await api.get('/applications', { params });
+      const response = await api.get('/applications', {
+        params,
+        signal: controller.signal,
+      });
       setApplications(response.data.data);
       setTotal(response.data.total);
       setTotalPages(response.data.totalPages || 1);
     } catch (error) {
+      if (error.code === 'ERR_CANCELED') {
+        return;
+      }
       const apiMessage = error.response?.data?.message;
       setErrorMessage(apiMessage || 'Failed to load applications. Please try again.');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [page, debouncedSearch, statusFilter, sortBy]);
 
   useEffect(() => {
     fetchApplications();
+    return () => {
+      if (activeFetchControllerRef.current) {
+        activeFetchControllerRef.current.abort();
+      }
+    };
   }, [fetchApplications]);
 
   // Updates the status filter and resets pagination back to page 1.

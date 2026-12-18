@@ -7,6 +7,10 @@ import asyncHandler from '../utils/asyncHandler.js';
 
 // Signs a JWT containing the user's ID so clients can authenticate subsequent requests.
 function generateToken(userId) {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET is not configured');
+  }
+
   return jwt.sign({ userId }, process.env.JWT_SECRET, {
     expiresIn: '7d',
   });

@@ -10,9 +10,38 @@ import statsRoutes from './routes/statsRoutes.js';
 
 const app = express();
 
+// Builds the list of allowed frontend origins from CLIENT_URL with trailing slashes removed.
+function getAllowedOrigins() {
+  const rawOrigins = process.env.CLIENT_URL || 'http://localhost:5173';
+  return rawOrigins
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
+// Verifies the incoming request Origin header against allowed frontend URLs.
+function checkCorsOrigin(origin, callback) {
+  // Allow non-browser requests (such as curl or automated tests) that send no Origin header.
+  if (!origin) {
+    return callback(null, true);
+  }
+
+  const normalizedOrigin = origin.replace(/\/+$/, '');
+  const allowedOrigins = getAllowedOrigins();
+
+  if (allowedOrigins.includes(normalizedOrigin)) {
+    return callback(null, true);
+  }
+
+  return callback(null, false);
+}
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: checkCorsOrigin,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
   })
 );
 

@@ -12,13 +12,26 @@ async function startServer() {
   try {
     await connectDatabase();
 
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
       console.log(`Server listening on port ${port}`);
+    });
+
+    // Catch HTTP server startup errors such as port-in-use (EADDRINUSE).
+    server.on('error', (error) => {
+      console.error('HTTP server error:', error.message);
+      process.exit(1);
     });
   } catch (error) {
     console.error('Failed to start server:', error.message);
     process.exit(1);
   }
 }
+
+// Catch any unhandled promise rejections outside Express middleware and exit cleanly.
+process.on('unhandledRejection', (reason) => {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  console.error('Unhandled promise rejection:', message);
+  process.exit(1);
+});
 
 startServer();

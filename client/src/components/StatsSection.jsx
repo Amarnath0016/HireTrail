@@ -38,23 +38,32 @@ function StatsSection({ refreshTrigger }) {
 
   // Re-fetches summary stats on mount and whenever DashboardPage increments refreshTrigger after a mutation.
   useEffect(() => {
+    const controller = new AbortController();
+
     // Queries the aggregation endpoint so cards, chart, and follow-up list stay in sync with the database.
     async function fetchStats() {
       setIsLoading(true);
       setErrorMessage('');
 
       try {
-        const response = await api.get('/stats');
+        const response = await api.get('/stats', { signal: controller.signal });
         setStats(response.data.stats);
       } catch (error) {
+        if (error.code === 'ERR_CANCELED') {
+          return;
+        }
         const apiMessage = error.response?.data?.message;
         setErrorMessage(apiMessage || 'Failed to load stats.');
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     }
 
     fetchStats();
+
+    return () => controller.abort();
   }, [refreshTrigger]);
 
   if (isLoading && !stats) {
@@ -83,6 +92,14 @@ function StatsSection({ refreshTrigger }) {
 
   return (
     <section className="stats-section" aria-label="Application statistics">
+      {errorMessage && (
+        <div className="error-banner" role="alert">
+          {errorMessage}
+        </div>
+      )}
+
+      {isLoading && <p className="dashboard-subtitle">Refreshing stats...</p>}
+
       <div className="summary-cards">
         <div className="summary-card">
           <span className="summary-label">Total Applications</span>

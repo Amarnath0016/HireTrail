@@ -27,6 +27,16 @@ function buildInitialFormData(application) {
   };
 }
 
+// Checks that a non-empty jobLink is a valid http or https URL.
+function isValidHttpUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 // Component responsibility: renders a modal form to create or edit an application with validation and loading state.
 function ApplicationForm({ initialData, onSubmit, onClose }) {
   const [formData, setFormData] = useState(() => buildInitialFormData(initialData));
@@ -54,6 +64,21 @@ function ApplicationForm({ initialData, onSubmit, onClose }) {
 
     if (!formData.company.trim() || !formData.role.trim()) {
       setErrorMessage('Company and role are required.');
+      return;
+    }
+
+    const trimmedJobLink = formData.jobLink.trim();
+    if (trimmedJobLink && !isValidHttpUrl(trimmedJobLink)) {
+      setErrorMessage('Job link must be a valid http:// or https:// URL.');
+      return;
+    }
+
+    if (
+      formData.appliedDate &&
+      formData.followUpDate &&
+      formData.followUpDate < formData.appliedDate
+    ) {
+      setErrorMessage('Follow-up date cannot be earlier than the applied date.');
       return;
     }
 

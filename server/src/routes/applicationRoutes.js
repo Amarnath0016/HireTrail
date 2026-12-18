@@ -24,8 +24,8 @@ const optionalFieldRules = [
     .withMessage('Status must be wishlist, applied, interview, offer, or rejected'),
   body('jobLink')
     .optional({ values: 'falsy' })
-    .isURL()
-    .withMessage('Job link must be a valid URL'),
+    .isURL({ protocols: ['http', 'https'], require_protocol: true })
+    .withMessage('Job link must be a valid http or https URL'),
   body('location').optional().isString().withMessage('Location must be text').trim(),
   body('salary').optional().isString().withMessage('Salary must be text').trim(),
   body('notes').optional().isString().withMessage('Notes must be text').trim(),
@@ -40,8 +40,18 @@ const optionalFieldRules = [
 ];
 
 const createValidation = [
-  body('company').trim().notEmpty().withMessage('Company is required'),
-  body('role').trim().notEmpty().withMessage('Role is required'),
+  body('company')
+    .isString()
+    .withMessage('Company must be text')
+    .trim()
+    .notEmpty()
+    .withMessage('Company is required'),
+  body('role')
+    .isString()
+    .withMessage('Role must be text')
+    .trim()
+    .notEmpty()
+    .withMessage('Role is required'),
   ...optionalFieldRules,
 ];
 
@@ -69,8 +79,20 @@ const idValidation = [param('id').isMongoId().withMessage('Invalid application I
 
 const updateValidation = [
   ...idValidation,
-  body('company').optional().trim().notEmpty().withMessage('Company cannot be empty'),
-  body('role').optional().trim().notEmpty().withMessage('Role cannot be empty'),
+  body('company')
+    .optional()
+    .isString()
+    .withMessage('Company must be text')
+    .trim()
+    .notEmpty()
+    .withMessage('Company cannot be empty'),
+  body('role')
+    .optional()
+    .isString()
+    .withMessage('Role must be text')
+    .trim()
+    .notEmpty()
+    .withMessage('Role cannot be empty'),
   ...optionalFieldRules,
 ];
 

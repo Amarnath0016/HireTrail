@@ -26,8 +26,13 @@ function LoginPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { user, login } = useAuth();
+  const { user, isLoading, login } = useAuth();
   const navigate = useNavigate();
+
+  // Wait for the initial /auth/me check before flashing the login form to signed-in users.
+  if (isLoading) {
+    return <p className="app-container">Loading...</p>;
+  }
 
   // Redirect already signed-in users away from the login page to the dashboard.
   if (user) {

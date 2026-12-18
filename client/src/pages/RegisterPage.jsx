@@ -31,8 +31,13 @@ function RegisterPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { user, register } = useAuth();
+  const { user, isLoading, register } = useAuth();
   const navigate = useNavigate();
+
+  // Wait for the initial /auth/me check before flashing the form to signed-in users.
+  if (isLoading) {
+    return <p className="app-container">Loading...</p>;
+  }
 
   // Redirect already signed-in users away from registration to the dashboard.
   if (user) {
