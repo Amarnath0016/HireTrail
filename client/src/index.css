@@ -1,4 +1,4 @@
-/* Base global styles and responsive auth layout for the HireTrail React client. */
+/* Base global styles, responsive auth layout, and dashboard styles for HireTrail. */
 
 * {
   box-sizing: border-box;
@@ -13,15 +13,19 @@ body {
   background-color: #f3f4f6;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 .app-container {
   max-width: 960px;
   margin: 0 auto;
   padding: 3rem 1.5rem;
-}
-
-.app-container h1 {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
 }
 
 .auth-page {
@@ -55,7 +59,8 @@ body {
   margin-bottom: 1.5rem;
 }
 
-.auth-form {
+.auth-form,
+.modal-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -73,17 +78,26 @@ body {
   color: #374151;
 }
 
-.form-group input {
+.form-group input,
+.form-group select,
+.form-group textarea,
+.filter-bar input,
+.filter-bar select {
   width: 100%;
-  padding: 0.625rem 0.75rem;
-  font-size: 1rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.95rem;
+  font-family: inherit;
   color: #111827;
   background-color: #ffffff;
   border: 1px solid #d1d5db;
   border-radius: 6px;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.filter-bar input:focus,
+.filter-bar select:focus {
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
@@ -99,24 +113,73 @@ body {
   margin-bottom: 1rem;
 }
 
-.btn-primary {
-  width: 100%;
-  padding: 0.7rem 1rem;
-  font-size: 1rem;
+.error-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.btn-primary,
+.btn-submit,
+.btn-secondary,
+.btn-danger,
+.btn-danger-outline {
+  padding: 0.6rem 1rem;
+  font-size: 0.925rem;
   font-weight: 600;
-  color: #ffffff;
-  background-color: #2563eb;
-  border: none;
   border-radius: 6px;
   cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  width: 100%;
+  color: #ffffff;
+  background-color: #2563eb;
   margin-top: 0.25rem;
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-submit {
+  color: #ffffff;
+  background-color: #2563eb;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-submit:hover:not(:disabled) {
   background-color: #1d4ed8;
 }
 
-.btn-primary:disabled {
+.btn-secondary {
+  color: #374151;
+  background-color: #ffffff;
+  border-color: #d1d5db;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #f9fafb;
+}
+
+.btn-danger {
+  color: #ffffff;
+  background-color: #dc2626;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+.btn-danger-outline {
+  color: #dc2626;
+  background-color: #ffffff;
+  border-color: #fecaca;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: #fef2f2;
+}
+
+button:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
@@ -136,6 +199,273 @@ body {
 
 .auth-footer a:hover {
   text-decoration: underline;
+}
+
+.dashboard-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-header h1 {
+  font-size: 1.75rem;
+  color: #111827;
+}
+
+.dashboard-subtitle {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-search {
+  flex: 1;
+}
+
+.filter-controls {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.filter-controls select {
+  width: auto;
+  min-width: 150px;
+}
+
+.applications-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+
+.application-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.card-role {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.card-company {
+  font-size: 0.925rem;
+  color: #4b5563;
+  font-weight: 500;
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-wishlist {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.status-applied {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-interview {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.status-offer {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.status-rejected {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.card-details a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.card-details a:hover {
+  text-decoration: underline;
+}
+
+.card-notes {
+  font-size: 0.875rem;
+  color: #374151;
+  background-color: #f9fafb;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
+
+.card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.delete-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #b91c1c;
+}
+
+.state-box {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: #4b5563;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pagination {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.pagination-info {
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(17, 24, 39, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.modal-header h2 {
+  font-size: 1.25rem;
+  color: #111827;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .dashboard-header,
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-controls {
+    flex-direction: column;
+  }
+
+  .filter-controls select {
+    width: 100%;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 480px) {
