@@ -293,6 +293,12 @@ body {
   background-color: var(--primary-hover);
 }
 
+.btn-primary .spinner,
+.btn-submit .spinner {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: var(--white);
+}
+
 .btn-secondary {
   color: var(--gray-700);
   background-color: var(--white);
@@ -426,6 +432,66 @@ a:focus-visible {
   gap: var(--space-3);
 }
 
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--gray-400);
+  pointer-events: none;
+}
+
+.input.has-left-icon,
+.form-group input.has-left-icon {
+  padding-left: 2.4rem;
+}
+
+.input.has-right-action,
+.form-group input.has-right-action {
+  padding-right: 2.5rem;
+}
+
+.input-action-btn {
+  position: absolute;
+  right: 0.45rem;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--gray-500);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.input-action-btn:hover:not(:disabled) {
+  background-color: var(--gray-100);
+  color: var(--gray-800);
+}
+
+.input.input-error,
+.form-group input.input-error {
+  border-color: var(--danger);
+}
+
+.input.input-error:focus,
+.form-group input.input-error:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.field-error {
+  font-size: 0.8rem;
+  color: var(--danger);
+}
+
 .error-banner {
   background-color: var(--danger-soft);
   color: var(--danger-hover);
@@ -506,7 +572,95 @@ a:focus-visible {
   color: var(--status-rejected-text);
 }
 
-/* Authentication pages layout and form card. */
+/* Authentication split layout, desktop brand panel, and form card. */
+.auth-split-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: radial-gradient(circle at top, #eef2ff 0%, var(--bg-app) 55%);
+}
+
+.auth-brand-panel {
+  display: none;
+  background: linear-gradient(145deg, #312e81 0%, #4f46e5 55%, #6366f1 100%);
+  color: var(--white);
+  padding: var(--space-10);
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-brand-content {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.auth-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.auth-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-brand-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.auth-brand-tagline {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.auth-feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-feature-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.auth-feature-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.auth-form-panel {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
 .auth-page {
   min-height: 100vh;
   display: flex;
@@ -957,6 +1111,19 @@ a:focus-visible {
 
 /* Responsive breakpoint for desktop screens (1024px and up). */
 @media (min-width: 1024px) {
+  .auth-split-page {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    background: var(--bg-app);
+  }
+
+  .auth-brand-panel {
+    display: flex;
+  }
+
+  .auth-form-panel {
+    padding: var(--space-8);
+  }
+
   .applications-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

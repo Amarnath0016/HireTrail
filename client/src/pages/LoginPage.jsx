@@ -1,29 +1,35 @@
-// Login page with a controlled form, client-side validation, and API error handling.
+// Login page with split desktop layout, input icons, password toggle, and inline field errors.
 
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Validates the login inputs on the client before sending a request to the API.
+// Validates the login inputs using the existing rules and returns errors keyed by field name.
 function validateLoginForm(email, password) {
+  const errors = {};
+
   if (!EMAIL_PATTERN.test(email.trim())) {
-    return 'Please enter a valid email address.';
+    errors.email = 'Please enter a valid email address.';
   }
 
   if (password.length < 6) {
-    return 'Password must be at least 6 characters.';
+    errors.password = 'Password must be at least 6 characters.';
   }
 
-  return '';
+  return errors;
 }
 
-// Renders the sign-in form and redirects to the dashboard when authentication succeeds.
+// Renders the split sign-in page and redirects to the dashboard when authentication succeeds.
 function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -40,23 +46,34 @@ function LoginPage() {
     return <Navigate to="/" replace />;
   }
 
-  // Validates form fields, calls the login API, shows errors if any, and redirects on success.
+  // Clears a field's inline validation message as soon as the user edits that input.
+  function clearFieldError(fieldName) {
+    setFieldErrors((prev) => {
+      if (!prev[fieldName]) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[fieldName];
+      return next;
+    });
+  }
+
+  // Validates fields inline, calls the login API, shows errors if any, and redirects on success.
   async function handleSubmit(event) {
-    // Prevent the browser from reloading the page on form submission.
     event.preventDefault();
     setErrorMessage('');
 
-    // Run client-side validation before making a network call.
-    const validationError = validateLoginForm(email, password);
-    if (validationError) {
-      setErrorMessage(validationError);
+    // Validate locally and map each error to its matching input instead of a single banner.
+    const validationErrors = validateLoginForm(email, password);
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
       return;
     }
 
+    setFieldErrors({});
     setIsSubmitting(true);
 
     try {
-      // Send credentials through AuthContext, which saves the JWT and user on success.
       await login(email.trim(), password);
       navigate('/', { replace: true });
     } catch (error) {
@@ -68,56 +85,116 @@ function LoginPage() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card">
-        <h1 className="auth-title">Sign in to HireTrail</h1>
-        <p className="auth-subtitle">Track your job and internship applications.</p>
+    <main className="auth-split-page">
+      <AuthBrandPanel />
 
-        {errorMessage && (
-          <div className="error-banner" role="alert">
-            {errorMessage}
-          </div>
-        )}
+      <div className="auth-form-panel">
+        <section className="auth-card" aria-labelledby="login-heading">
+          <h1 id="login-heading" className="auth-title">
+            Sign in to HireTrail
+          </h1>
+          <p className="auth-subtitle">Track your job and internship applications.</p>
 
-        {/* Use noValidate so our React validation handles all error messages consistently. */}
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <div className="form-group">
-            <label htmlFor="login-email">Email</label>
-            <input
-              id="login-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
+          {errorMessage && (
+            <div className="error-banner" role="alert">
+              {errorMessage}
+            </div>
+          )}
+
+          {/* Use noValidate so React renders consistent inline field errors instead of native tooltips. */}
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            <div className="form-group">
+              <label htmlFor="login-email">Email</label>
+              <div className="input-wrapper">
+                <Mail className="input-icon" size={16} aria-hidden="true" />
+                <input
+                  id="login-email"
+                  type="email"
+                  className={fieldErrors.email ? 'input has-left-icon input-error' : 'input has-left-icon'}
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    clearFieldError('email');
+                  }}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
+                  required
+                />
+              </div>
+              {fieldErrors.email && (
+                <p id="login-email-error" className="field-error" role="alert">
+                  {fieldErrors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="login-password">Password</label>
+              <div className="input-wrapper">
+                <Lock className="input-icon" size={16} aria-hidden="true" />
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  className={
+                    fieldErrors.password
+                      ? 'input has-left-icon has-right-action input-error'
+                      : 'input has-left-icon has-right-action'
+                  }
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    clearFieldError('password');
+                  }}
+                  placeholder="At least 6 characters"
+                  autoComplete="current-password"
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
+                  required
+                />
+                <button
+                  type="button"
+                  className="input-action-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  disabled={isSubmitting}
+                >
+                  {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                </button>
+              </div>
+              {fieldErrors.password && (
+                <p id="login-password-error" className="field-error" role="alert">
+                  {fieldErrors.password}
+                </p>
+              )}
+            </div>
+
+            <button
+              className="btn btn-primary"
+              type="submit"
               disabled={isSubmitting}
-              required
-            />
-          </div>
+              aria-busy={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <Spinner size="sm" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                'Sign in'
+              )}
+            </button>
+          </form>
 
-          <div className="form-group">
-            <label htmlFor="login-password">Password</label>
-            <input
-              id="login-password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 6 characters"
-              autoComplete="current-password"
-              disabled={isSubmitting}
-              required
-            />
-          </div>
-
-          <button className="btn-primary" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-
-        <p className="auth-footer">
-          Need an account? <Link to="/register">Register</Link>
-        </p>
-      </section>
+          <p className="auth-footer">
+            Need an account? <Link to="/register">Register</Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }
