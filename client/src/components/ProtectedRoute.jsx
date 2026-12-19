@@ -2,6 +2,7 @@
 
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import Spinner from './Spinner.jsx';
 
 // Renders children only when a user is authenticated; otherwise redirects to /login.
 function ProtectedRoute({ children }) {
@@ -10,7 +11,7 @@ function ProtectedRoute({ children }) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return <p className="app-container">Loading...</p>;
+    return <Spinner size="lg" label="Loading..." fullScreen />;
   }
 
   if (!user) {

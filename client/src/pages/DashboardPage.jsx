@@ -6,15 +6,13 @@ import ApplicationCard from '../components/ApplicationCard.jsx';
 import ApplicationForm from '../components/ApplicationForm.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import Pagination from '../components/Pagination.jsx';
+import Spinner from '../components/Spinner.jsx';
 import StatsSection from '../components/StatsSection.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 
 const PAGE_SIZE = 6;
 
 // Component responsibility: manages dashboard state and connects ApplicationCard, ApplicationForm, FilterBar, and Pagination.
 function DashboardPage() {
-  const { user, logout } = useAuth();
-
   const [applications, setApplications] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -185,25 +183,22 @@ function DashboardPage() {
   const hasActiveFilters = Boolean(debouncedSearch || statusFilter);
 
   return (
-    <main className="dashboard-container">
+    <div className="dashboard-content">
       <header className="dashboard-header">
         <div>
-          <h1>HireTrail</h1>
+          <h1>Applications</h1>
           <p className="dashboard-subtitle">
-            Signed in as {user?.name || user?.email}
+            Track your job and internship pipeline in one place.
           </p>
         </div>
 
         <div className="header-actions">
           <button
             type="button"
-            className="btn-submit"
+            className="btn btn-primary"
             onClick={handleOpenCreateModal}
           >
             Add Application
-          </button>
-          <button type="button" className="btn-secondary" onClick={logout}>
-            Logout
           </button>
         </div>
       </header>
@@ -229,7 +224,9 @@ function DashboardPage() {
       )}
 
       {isLoading ? (
-        <div className="state-box">Loading applications...</div>
+        <div className="state-box">
+          <Spinner label="Loading applications..." />
+        </div>
       ) : applications.length === 0 ? (
         <div className="state-box">
           {hasActiveFilters ? (
@@ -285,7 +282,7 @@ function DashboardPage() {
           onClose={handleCloseModal}
         />
       )}
-    </main>
+    </div>
   );
 }
 

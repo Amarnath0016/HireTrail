@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import api from '../api/axios.js';
 import APPLICATION_STATUSES from '../constants/applicationStatuses.js';
+import Spinner from './Spinner.jsx';
 
 const STATUS_BAR_COLORS = {
   wishlist: '#6b7280',
@@ -67,7 +68,11 @@ function StatsSection({ refreshTrigger }) {
   }, [refreshTrigger]);
 
   if (isLoading && !stats) {
-    return <section className="stats-section state-box">Loading stats...</section>;
+    return (
+      <section className="stats-section state-box">
+        <Spinner label="Loading stats..." />
+      </section>
+    );
   }
 
   if (errorMessage && !stats) {

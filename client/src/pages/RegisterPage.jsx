@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import Spinner from '../components/Spinner.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,7 +37,7 @@ function RegisterPage() {
 
   // Wait for the initial /auth/me check before flashing the form to signed-in users.
   if (isLoading) {
-    return <p className="app-container">Loading...</p>;
+    return <Spinner size="lg" label="Loading..." fullScreen />;
   }
 
   // Redirect already signed-in users away from registration to the dashboard.
