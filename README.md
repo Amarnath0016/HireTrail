@@ -284,41 +284,43 @@ There are currently no automated frontend tests.
 ## AI Development Experience
 
 ### Tools used
-
-- 
+- **Code0** — AI coding assistant used for code reviews, architectural explanations, refactoring prompts, and edge-case brainstorming
+- **GitHub Copilot** — Inline code completion and boilerplate assistance
+- **VS Code** — Primary editor and debugging environment
+- **GitHub Actions** — Automated CI checks (server tests and client build)
+- **Jest, Supertest, and MongoDB Memory Server** — Backend integration testing and verification
 
 ### Code0 activities
 
-#### 1. 
-- What I asked: 
-- What Code0 helped with: 
-- What I verified myself: 
-- Outcome: 
+#### 1. Security Review of `applicationController.js`
+- **What I asked:** “Review `applicationController.js` for bugs, security issues, and missing edge cases. List them by severity, but do not change anything yet.”
+- **What Code0 helped with:** Guided the review focus around ownership checks, update allowlisting, and cross-user access risks. I also inspected the file manually because the Code0 chat could not be submitted programmatically.
+- **What I verified myself:** Tested `Ada` and `Grace` accounts with `GET`, `PUT`, and `DELETE` requests using another user’s application ID. Cross-user requests returned `404`, and the original application remained unchanged.
+- **Outcome:** Confirmed security behavior was already correct and added regression test coverage to protect ownership rules.
 
-#### 2. 
-- What I asked: 
-- What Code0 helped with: 
-- What I verified myself: 
-- Outcome: 
+#### 2. Aggregation Pipeline Walkthrough for `statsController.js`
+- **What I asked:** “Explain `statsController.js` stage by stage. Explain `$facet` and why it is used instead of separate queries.”
+- **What Code0 helped with:** Used as a guide to break down the aggregation pipeline and the purpose of `$facet`; completed the full review manually because the Code0 chat could not be submitted.
+- **What I verified myself:** Traced the `$match`, `$facet`, status-count, date-window, and follow-up sorting logic and confirmed the behavior through integration tests.
+- **Outcome:** Validated understanding of the pipeline and verified that it gathers all dashboard metrics in a single database round trip.
 
-#### 3. 
-- What I asked: 
-- What Code0 helped with: 
-- What I verified myself: 
-- Outcome: 
+#### 3. Edge-Case Test Generation for `/api/stats`
+- **What I asked:** “Suggest three edge cases for the stats endpoint that are not covered by the existing tests, then write tests for them in the same style.”
+- **What Code0 helped with:** Served as a starting point for identifying missing test scenarios, which I then filtered and selected myself.
+- **What I verified myself:** Added tests for unauthenticated access (`401`), the seven-day UTC date boundaries, and the five-item follow-up limit and sorting. Also performed mutation testing by altering the aggregation condition to confirm the tests caught the incorrect result.
+- **Outcome:** Expanded the backend test suite from 17 to 21 tests, with all 21 passing.
 
-#### 4. 
-- What I asked: 
-- What Code0 helped with: 
-- What I verified myself: 
-- Outcome: 
+#### 4. Refactoring Shared Date Formatting Logic
+- **What I asked:** “The date formatting logic is duplicated in `ApplicationCard.jsx` and `StatsSection.jsx`. Extract it into `client/src/utils/formatDate.js` and update both components to preserve identical behavior.”
+- **What Code0 helped with:** Guided the refactor plan to extract duplicated formatting logic into a single reusable utility.
+- **What I verified myself:** Reviewed both updated components and the new utility file, ran the client production build, and confirmed that displayed date formats remained unchanged.
+- **Outcome:** Eliminated duplicate date-formatting code by centralizing it in `client/src/utils/formatDate.js`.
 
-#### 5. 
-- What I asked: 
-- What Code0 helped with: 
-- What I verified myself: 
-- Outcome: 
+#### 5. Kanban Board State & Error Handling Review
+- **What I asked:** “Review the Kanban board implementation and suggest improvements for drag-and-drop state updates, API failures, and user feedback.”
+- **What Code0 helped with:** Helped evaluate optimistic UI updates, server rollback behavior, and consistent toast notification patterns.
+- **What I verified myself:** Inspected the board component and application update API, then manually tested moving cards, cancelling moves, and triggering API failures.
+- **Outcome:** Implemented optimistic updates with automatic rollback on failure and clear success/error feedback via the toast system.
 
 ### Other AI tools
-
-- 
+- **GitHub Copilot:** Used in VS Code for inline suggestions and speeding up repetitive test/component boilerplate, with all generated logic reviewed and verified before committing.
