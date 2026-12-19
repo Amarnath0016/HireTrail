@@ -2,17 +2,9 @@
 
 import { Banknote, Calendar, Clock, ExternalLink, MapPin } from 'lucide-react';
 import { useState } from 'react';
+import { formatDisplayDate } from '../utils/formatDate.js';
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
-
-// Formats an ISO date string into a readable short date for display on the card.
-function formatDisplayDate(dateValue) {
-  if (!dateValue) {
-    return '';
-  }
-
-  return new Date(dateValue).toLocaleDateString();
-}
 
 // Extracts the uppercase first letter of the company name for the circular card avatar.
 function getCompanyInitial(company) {

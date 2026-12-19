@@ -15,6 +15,7 @@ import {
 import api from '../api/axios.js';
 import APPLICATION_STATUSES from '../constants/applicationStatuses.js';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { formatDisplayDate } from '../utils/formatDate.js';
 import { StatsSkeleton } from './SkeletonCards.jsx';
 
 const STATUS_BAR_COLORS_LIGHT = {
@@ -32,15 +33,6 @@ const STATUS_BAR_COLORS_DARK = {
   offer: '#4ade80',
   rejected: '#f87171',
 };
-
-// Formats a follow-up ISO date into a short readable date string.
-function formatFollowUpDate(dateValue) {
-  if (!dateValue) {
-    return '';
-  }
-
-  return new Date(dateValue).toLocaleDateString();
-}
 
 // Component responsibility: fetches GET /api/stats and renders stat cards, status chart, and upcoming follow-ups.
 function StatsSection({ refreshTrigger }) {
@@ -233,7 +225,7 @@ function StatsSection({ refreshTrigger }) {
                     <p className="followup-company">{item.company}</p>
                   </div>
                   <span className="followup-date">
-                    {formatFollowUpDate(item.followUpDate)}
+                    {formatDisplayDate(item.followUpDate)}
                   </span>
                 </li>
               ))}

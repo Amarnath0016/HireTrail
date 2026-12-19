@@ -130,6 +130,40 @@ describe('Applications API', () => {
     expect(updated.body.application.notes).toBe('Technical screen scheduled');
   });
 
+  // Scenario: Another authenticated user cannot update or delete an application owned by Ada.
+  test('rejects cross-user update and delete attempts with 404', async () => {
+    const adaToken = await registerAndGetToken('Ada', 'ada@example.com');
+    const graceToken = await registerAndGetToken('Grace', 'grace@example.com');
+
+    const created = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${adaToken}`)
+      .send({ company: 'Stripe', role: 'SWE Intern', status: 'applied' });
+
+    const appId = created.body.application._id;
+
+    const crossUserUpdate = await request(app)
+      .put(`/api/applications/${appId}`)
+      .set('Authorization', `Bearer ${graceToken}`)
+      .send({ status: 'offer' });
+
+    const crossUserDelete = await request(app)
+      .delete(`/api/applications/${appId}`)
+      .set('Authorization', `Bearer ${graceToken}`);
+
+    expect(crossUserUpdate.status).toBe(404);
+    expect(crossUserUpdate.body.success).toBe(false);
+    expect(crossUserDelete.status).toBe(404);
+    expect(crossUserDelete.body.success).toBe(false);
+
+    const adaFetch = await request(app)
+      .get(`/api/applications/${appId}`)
+      .set('Authorization', `Bearer ${adaToken}`);
+
+    expect(adaFetch.status).toBe(200);
+    expect(adaFetch.body.application.status).toBe('applied');
+  });
+
   // Scenario: Deleting an owned application removes it so subsequent fetches no longer return it.
   test('deletes an owned application', async () => {
     const token = await registerAndGetToken('Ada', 'ada@example.com');

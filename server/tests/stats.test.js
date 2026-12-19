@@ -147,6 +147,81 @@ describe('Stats API', () => {
     expect(response.body.stats.upcomingFollowUpList[0].company).toBe('DueSoonCo');
   });
 
+  // Scenario: The unauthenticated stats endpoint is protected.
+  test('rejects unauthenticated stats requests', async () => {
+    const response = await request(app).get('/api/stats');
+
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
+  // Scenario: Follow-ups due today and exactly 7 days ahead are both included.
+  test('includes follow-ups at both date-window boundaries', async () => {
+    const token = await registerAndGetToken('Ada', 'ada@example.com');
+    const startOfToday = new Date();
+    startOfToday.setUTCHours(0, 0, 0, 0);
+    const exactlySevenDaysAhead = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        company: 'TodayCo',
+        role: 'SWE',
+        status: 'applied',
+        followUpDate: startOfToday.toISOString(),
+      });
+
+    await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        company: 'DaySevenCo',
+        role: 'SWE',
+        status: 'interview',
+        followUpDate: exactlySevenDaysAhead.toISOString(),
+      });
+
+    const response = await request(app)
+      .get('/api/stats')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.stats.upcomingFollowUps).toBe(2);
+  });
+
+  // Scenario: The follow-up list is sorted soonest-first and capped at five items.
+  test('sorts and limits the upcoming follow-up list', async () => {
+    const token = await registerAndGetToken('Ada', 'ada@example.com');
+
+    for (let day = 6; day >= 1; day -= 1) {
+      await request(app)
+        .post('/api/applications')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          company: `Company-${day}`,
+          role: 'SWE',
+          status: 'applied',
+          followUpDate: daysFromNow(day).toISOString(),
+        });
+    }
+
+    const response = await request(app)
+      .get('/api/stats')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.stats.upcomingFollowUps).toBe(6);
+    expect(response.body.stats.upcomingFollowUpList).toHaveLength(5);
+    expect(response.body.stats.upcomingFollowUpList.map((item) => item.company)).toEqual([
+      'Company-1',
+      'Company-2',
+      'Company-3',
+      'Company-4',
+      'Company-5',
+    ]);
+  });
+
   // Scenario: One user's stats endpoint never includes applications belonging to another user.
   test('isolates stats so one user never sees another user applications', async () => {
     const adaToken = await registerAndGetToken('Ada', 'ada@example.com');
