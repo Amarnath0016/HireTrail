@@ -14,14 +14,23 @@ import {
 } from 'recharts';
 import api from '../api/axios.js';
 import APPLICATION_STATUSES from '../constants/applicationStatuses.js';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { StatsSkeleton } from './SkeletonCards.jsx';
 
-const STATUS_BAR_COLORS = {
+const STATUS_BAR_COLORS_LIGHT = {
   wishlist: '#6b7280',
   applied: '#2563eb',
   interview: '#d97706',
   offer: '#16a34a',
   rejected: '#dc2626',
+};
+
+const STATUS_BAR_COLORS_DARK = {
+  wishlist: '#94a3b8',
+  applied: '#60a5fa',
+  interview: '#fbbf24',
+  offer: '#4ade80',
+  rejected: '#f87171',
 };
 
 // Formats a follow-up ISO date into a short readable date string.
@@ -35,6 +44,7 @@ function formatFollowUpDate(dateValue) {
 
 // Component responsibility: fetches GET /api/stats and renders stat cards, status chart, and upcoming follow-ups.
 function StatsSection({ refreshTrigger }) {
+  const { theme } = useTheme();
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -118,6 +128,18 @@ function StatsSection({ refreshTrigger }) {
     count: stats.statusCounts?.[statusOption.value] || 0,
   }));
 
+  const isDark = theme === 'dark';
+  const barColors = isDark ? STATUS_BAR_COLORS_DARK : STATUS_BAR_COLORS_LIGHT;
+  const chartColors = {
+    grid: isDark ? '#334155' : '#e2e8f0',
+    axis: isDark ? '#475569' : '#e2e8f0',
+    tick: isDark ? '#94a3b8' : '#6b7280',
+    cursor: isDark ? 'rgba(148, 163, 184, 0.1)' : '#f3f4f6',
+    tooltipBg: isDark ? '#1e293b' : '#ffffff',
+    tooltipBorder: isDark ? '#334155' : '#e2e8f0',
+    tooltipText: isDark ? '#f1f5f9' : '#111827',
+  };
+
   const followUps = stats.upcomingFollowUpList || [];
 
   return (
@@ -151,33 +173,37 @@ function StatsSection({ refreshTrigger }) {
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 12, fill: '#6b7280' }}
-                  axisLine={{ stroke: '#e2e8f0' }}
+                  tick={{ fontSize: 12, fill: chartColors.tick }}
+                  axisLine={{ stroke: chartColors.axis }}
                   tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 12, fill: '#6b7280' }}
+                  tick={{ fontSize: 12, fill: chartColors.tick }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: '#f3f4f6' }}
+                  cursor={{ fill: chartColors.cursor }}
                   contentStyle={{
+                    backgroundColor: chartColors.tooltipBg,
                     borderRadius: '8px',
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                    border: `1px solid ${chartColors.tooltipBorder}`,
+                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.25)',
+                    color: chartColors.tooltipText,
                     fontSize: '0.85rem',
                   }}
+                  labelStyle={{ color: chartColors.tooltipText, fontWeight: 600 }}
+                  itemStyle={{ color: chartColors.tooltipText }}
                 />
                 <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={48}>
                   {chartData.map((entry) => (
                     <Cell
                       key={entry.status}
-                      fill={STATUS_BAR_COLORS[entry.status] || '#4f46e5'}
+                      fill={barColors[entry.status] || '#4f46e5'}
                     />
                   ))}
                 </Bar>
