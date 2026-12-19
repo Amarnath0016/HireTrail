@@ -1,18 +1,21 @@
 // Protected dashboard page that coordinates fetching, filtering, creating, editing, and deleting applications.
 
+import { Briefcase, Plus, SearchX } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/axios.js';
 import ApplicationCard from '../components/ApplicationCard.jsx';
 import ApplicationForm from '../components/ApplicationForm.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import Pagination from '../components/Pagination.jsx';
-import Spinner from '../components/Spinner.jsx';
+import { ApplicationSkeletonGrid } from '../components/SkeletonCards.jsx';
 import StatsSection from '../components/StatsSection.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 const PAGE_SIZE = 6;
 
 // Component responsibility: manages dashboard state and connects ApplicationCard, ApplicationForm, FilterBar, and Pagination.
 function DashboardPage() {
+  const { showToast } = useToast();
   const [applications, setApplications] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -145,26 +148,35 @@ function DashboardPage() {
     setStatsRefreshKey((prev) => prev + 1);
   }
 
-  // Saves a new or edited application to the API, closes the modal, and refreshes both list and stats.
+  // Saves a new or edited application to the API, shows a toast, closes the modal, and refreshes list and stats.
   async function handleSaveApplication(formData) {
-    if (editingApplication) {
-      await api.put(`/applications/${editingApplication._id}`, formData);
-    } else {
-      await api.post('/applications', formData);
+    try {
+      if (editingApplication) {
+        await api.put(`/applications/${editingApplication._id}`, formData);
+      } else {
+        await api.post('/applications', formData);
+      }
+    } catch (error) {
+      const apiMessage = error.response?.data?.message;
+      showToast(apiMessage || 'Failed to save application.', 'error');
+      throw error;
     }
 
+    const message = editingApplication ? 'Application updated' : 'Application added';
     handleCloseModal();
+    showToast(message, 'success');
     await fetchApplications();
     // Refresh stats after create or update so summary cards, chart, and follow-ups stay accurate.
     refreshStats();
   }
 
-  // Deletes an application by ID and refreshes both the application list and stats.
+  // Deletes an application by ID, shows a toast, and refreshes both the application list and stats.
   async function handleDeleteApplication(applicationId) {
     setErrorMessage('');
 
     try {
       await api.delete(`/applications/${applicationId}`);
+      showToast('Application deleted', 'success');
 
       // Step back one page if we just deleted the only remaining item on a later page.
       if (applications.length === 1 && page > 1) {
@@ -176,7 +188,9 @@ function DashboardPage() {
       refreshStats();
     } catch (error) {
       const apiMessage = error.response?.data?.message;
-      setErrorMessage(apiMessage || 'Failed to delete application.');
+      const message = apiMessage || 'Failed to delete application.';
+      setErrorMessage(message);
+      showToast(message, 'error');
     }
   }
 
@@ -198,6 +212,7 @@ function DashboardPage() {
             className="btn btn-primary"
             onClick={handleOpenCreateModal}
           >
+            <Plus size={16} aria-hidden="true" />
             Add Application
           </button>
         </div>
@@ -224,17 +239,21 @@ function DashboardPage() {
       )}
 
       {isLoading ? (
-        <div className="state-box">
-          <Spinner label="Loading applications..." />
-        </div>
+        <ApplicationSkeletonGrid count={PAGE_SIZE} />
       ) : applications.length === 0 ? (
-        <div className="state-box">
+        <div className="state-box empty-state">
+          <div className="empty-state-icon" aria-hidden="true">
+            {hasActiveFilters ? <SearchX size={28} /> : <Briefcase size={28} />}
+          </div>
           {hasActiveFilters ? (
             <>
-              <p>No applications match your current search or filter.</p>
+              <h2 className="empty-state-title">No matching applications</h2>
+              <p className="empty-state-text">
+                Try adjusting your search query or clearing your active status filter.
+              </p>
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn btn-secondary"
                 onClick={handleClearFilters}
               >
                 Clear filters
@@ -242,12 +261,16 @@ function DashboardPage() {
             </>
           ) : (
             <>
-              <p>You have not added any applications yet.</p>
+              <h2 className="empty-state-title">No applications yet</h2>
+              <p className="empty-state-text">
+                Start building your pipeline by tracking your first job or internship application.
+              </p>
               <button
                 type="button"
-                className="btn-submit"
+                className="btn btn-primary"
                 onClick={handleOpenCreateModal}
               >
+                <Plus size={16} aria-hidden="true" />
                 Add your first application
               </button>
             </>

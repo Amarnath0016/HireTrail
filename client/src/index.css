@@ -533,18 +533,27 @@ a:focus-visible {
   box-shadow: var(--shadow-xs);
 }
 
-/* Reusable badges and semantic application status colors. */
+/* Reusable badges and semantic application status colors with dot indicators. */
 .badge,
 .status-badge {
   display: inline-flex;
   align-items: center;
+  gap: 0.375rem;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: capitalize;
-  padding: 0.2rem 0.65rem;
+  padding: 0.22rem 0.65rem;
   border-radius: var(--radius-full);
   white-space: nowrap;
   letter-spacing: 0.01em;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  flex-shrink: 0;
 }
 
 .status-wishlist {
@@ -781,10 +790,11 @@ a:focus-visible {
   flex-direction: column;
   gap: var(--space-3);
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .application-card:hover {
+  transform: translateY(-2px);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
 }
@@ -796,25 +806,85 @@ a:focus-visible {
   gap: var(--space-3);
 }
 
+.card-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.company-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card-heading {
+  min-width: 0;
+}
+
 .card-role {
-  font-size: 1rem;
+  font-size: 0.975rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--gray-900);
 }
 
 .card-company {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--gray-500);
   font-weight: 500;
+}
+
+.card-urgency-row {
+  display: flex;
+}
+
+.urgency-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.725rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-full);
+}
+
+.urgency-overdue {
+  background-color: var(--status-rejected-bg);
+  color: var(--status-rejected-text);
+}
+
+.urgency-due-soon {
+  background-color: var(--status-interview-bg);
+  color: var(--status-interview-text);
 }
 
 .card-details {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.35rem;
   font-size: 0.85rem;
   color: var(--gray-600);
+}
+
+.card-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.detail-icon {
+  color: var(--gray-400);
+  flex-shrink: 0;
 }
 
 .card-details a {
@@ -886,9 +956,47 @@ a:focus-visible {
   border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
   box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon-indigo {
+  background-color: #eef2ff;
+  color: #4f46e5;
+}
+
+.stat-icon-amber {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.stat-icon-green {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.stat-icon-blue {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.stat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
 }
 
 .summary-label {
@@ -898,7 +1006,8 @@ a:focus-visible {
 }
 
 .summary-value {
-  font-size: 1.75rem;
+  font-size: 1.65rem;
+  line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--gray-900);
@@ -1042,6 +1151,233 @@ a:focus-visible {
   margin-top: var(--space-2);
 }
 
+/* Empty state card layout and icon badge. */
+.empty-state {
+  padding: var(--space-10) var(--space-6);
+  gap: var(--space-3);
+}
+
+.empty-state-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-1);
+}
+
+.empty-state-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.empty-state-text {
+  max-width: 360px;
+  font-size: 0.9rem;
+  color: var(--gray-500);
+  margin-bottom: var(--space-2);
+}
+
+/* Skeleton shimmer placeholders for loading states. */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-shadow: var(--shadow-xs);
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.skeleton-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.skeleton-heading-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.skeleton-line {
+  height: 12px;
+}
+
+.skeleton-title {
+  width: 75%;
+  height: 15px;
+}
+
+.skeleton-subtitle {
+  width: 50%;
+}
+
+.skeleton-badge {
+  width: 68px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeleton-sm {
+  width: 45%;
+}
+
+.skeleton-md {
+  width: 68%;
+}
+
+.skeleton-lg {
+  width: 85%;
+}
+
+.skeleton-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.skeleton-btn {
+  width: 64px;
+  height: 30px;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.skeleton-stat-value {
+  width: 48px;
+  height: 24px;
+}
+
+.skeleton-panel {
+  height: 270px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+/* Floating toast notifications stack and entry animation. */
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-container {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--gray-800);
+  animation: toast-slide-in 0.18s ease-out;
+}
+
+.toast-success {
+  border-left: 4px solid #16a34a;
+}
+
+.toast-success .toast-icon {
+  color: #16a34a;
+  display: inline-flex;
+}
+
+.toast-error {
+  border-left: 4px solid var(--danger);
+}
+
+.toast-error .toast-icon {
+  color: var(--danger);
+  display: inline-flex;
+}
+
+.toast-message {
+  flex: 1;
+}
+
+.toast-close {
+  border: none;
+  background: transparent;
+  color: var(--gray-400);
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-close:hover {
+  color: var(--gray-700);
+  background-color: var(--gray-100);
+}
+
 /* Responsive breakpoint for tablets and small laptops (640px and up). */
 @media (min-width: 640px) {
   .layout-main {
@@ -1105,7 +1441,14 @@ a:focus-visible {
   }
 
   .summary-cards {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .toast-container {
+    left: auto;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    width: 340px;
   }
 }
 
@@ -1122,6 +1465,10 @@ a:focus-visible {
 
   .auth-form-panel {
     padding: var(--space-8);
+  }
+
+  .summary-cards {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .applications-grid {
