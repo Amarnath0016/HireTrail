@@ -1,16 +1,21 @@
 // Protected dashboard page that coordinates fetching, filtering, creating, editing, and deleting applications.
 
 import { Briefcase, Kanban, LayoutList, Plus, SearchX } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/axios.js';
 import ApplicationCard from '../components/ApplicationCard.jsx';
 import ApplicationForm from '../components/ApplicationForm.jsx';
-import BoardView from '../components/BoardView.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { ApplicationSkeletonGrid, BoardSkeleton } from '../components/SkeletonCards.jsx';
-import StatsSection from '../components/StatsSection.jsx';
+import Spinner from '../components/Spinner.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+
+// Split drag-and-drop (@hello-pangea/dnd) so List view users do not download the board bundle.
+const BoardView = lazy(() => import('../components/BoardView.jsx'));
+
+// Split Recharts-based stats so the chart library loads independently from the application list.
+const StatsSection = lazy(() => import('../components/StatsSection.jsx'));
 
 const PAGE_SIZE = 6;
 const BOARD_PAGE_SIZE = 100;
@@ -299,7 +304,15 @@ function DashboardPage() {
         </div>
       </header>
 
-      <StatsSection refreshTrigger={statsRefreshKey} />
+      <Suspense
+        fallback={
+          <section className="stats-section state-box">
+            <Spinner label="Loading stats..." />
+          </section>
+        }
+      >
+        <StatsSection refreshTrigger={statsRefreshKey} />
+      </Suspense>
 
       <FilterBar
         searchValue={searchInput}
@@ -363,12 +376,20 @@ function DashboardPage() {
           )}
         </div>
       ) : isBoardView ? (
-        <BoardView
-          applications={applications}
-          onStatusChange={handleMoveApplication}
-          onEdit={handleOpenEditModal}
-          onDelete={handleDeleteApplication}
-        />
+        <Suspense
+          fallback={
+            <div className="state-box">
+              <Spinner label="Loading board..." />
+            </div>
+          }
+        >
+          <BoardView
+            applications={applications}
+            onStatusChange={handleMoveApplication}
+            onEdit={handleOpenEditModal}
+            onDelete={handleDeleteApplication}
+          />
+        </Suspense>
       ) : (
         <>
           <section className="applications-grid" aria-label="Applications list">
