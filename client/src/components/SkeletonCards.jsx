@@ -59,4 +59,33 @@ function StatsSkeleton() {
   );
 }
 
-export { ApplicationSkeletonGrid, StatsSkeleton };
+// Displays five skeleton board columns while board view applications are loading.
+function BoardSkeleton() {
+  const columns = [0, 1, 2, 3, 4];
+
+  return (
+    <section className="board-columns" aria-label="Loading board" aria-busy="true">
+      {columns.map((column) => (
+        <div key={column} className="board-column" aria-hidden="true">
+          <div className="board-column-header">
+            <div className="skeleton skeleton-line skeleton-md" />
+            <div className="skeleton skeleton-count" />
+          </div>
+          <div className="board-column-body">
+            <div className="skeleton-card">
+              <div className="skeleton skeleton-line skeleton-title" />
+              <div className="skeleton skeleton-line skeleton-subtitle" />
+              <div className="skeleton skeleton-line skeleton-lg" />
+            </div>
+            <div className="skeleton-card">
+              <div className="skeleton skeleton-line skeleton-title" />
+              <div className="skeleton skeleton-line skeleton-subtitle" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export { ApplicationSkeletonGrid, BoardSkeleton, StatsSkeleton };

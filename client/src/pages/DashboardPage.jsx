@@ -1,21 +1,35 @@
 // Protected dashboard page that coordinates fetching, filtering, creating, editing, and deleting applications.
 
-import { Briefcase, Plus, SearchX } from 'lucide-react';
+import { Briefcase, Kanban, LayoutList, Plus, SearchX } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/axios.js';
 import ApplicationCard from '../components/ApplicationCard.jsx';
 import ApplicationForm from '../components/ApplicationForm.jsx';
+import BoardView from '../components/BoardView.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import Pagination from '../components/Pagination.jsx';
-import { ApplicationSkeletonGrid } from '../components/SkeletonCards.jsx';
+import { ApplicationSkeletonGrid, BoardSkeleton } from '../components/SkeletonCards.jsx';
 import StatsSection from '../components/StatsSection.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
 const PAGE_SIZE = 6;
+const BOARD_PAGE_SIZE = 100;
+const VIEW_MODE_STORAGE_KEY = 'hiretrail_view_mode';
 
-// Component responsibility: manages dashboard state and connects ApplicationCard, ApplicationForm, FilterBar, and Pagination.
+// Reads the saved list or board view preference from localStorage, defaulting to list view.
+function getInitialViewMode() {
+  try {
+    const savedMode = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    return savedMode === 'board' ? 'board' : 'list';
+  } catch {
+    return 'list';
+  }
+}
+
+// Component responsibility: manages dashboard state and connects List/Board views, ApplicationForm, FilterBar, and Pagination.
 function DashboardPage() {
   const { showToast } = useToast();
+  const [viewMode, setViewMode] = useState(getInitialViewMode);
   const [applications, setApplications] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -61,9 +75,10 @@ function DashboardPage() {
     setErrorMessage('');
 
     try {
+      const isBoard = viewMode === 'board';
       const params = {
-        page,
-        limit: PAGE_SIZE,
+        page: isBoard ? 1 : page,
+        limit: isBoard ? BOARD_PAGE_SIZE : PAGE_SIZE,
         sort: sortBy,
       };
 
@@ -71,7 +86,8 @@ function DashboardPage() {
         params.search = debouncedSearch;
       }
 
-      if (statusFilter) {
+      // Board view always shows all five status columns, so only apply status filtering in list view.
+      if (!isBoard && statusFilter) {
         params.status = statusFilter;
       }
 
@@ -93,7 +109,7 @@ function DashboardPage() {
         setIsLoading(false);
       }
     }
-  }, [page, debouncedSearch, statusFilter, sortBy]);
+  }, [viewMode, page, debouncedSearch, statusFilter, sortBy]);
 
   useEffect(() => {
     fetchApplications();
@@ -170,6 +186,49 @@ function DashboardPage() {
     refreshStats();
   }
 
+  // Switches between List and Board views, resets pagination, and saves the choice in localStorage.
+  function handleViewModeChange(nextMode) {
+    if (nextMode === viewMode) {
+      return;
+    }
+
+    setViewMode(nextMode);
+    setPage(1);
+
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage errors so view switching still works in restricted browser contexts.
+    }
+  }
+
+  // Updates a moved card's status optimistically, persists it, and rolls back with a toast on failure.
+  async function handleMoveApplication(applicationId, newStatus) {
+    // 1. Snapshot the current list so we can restore it if the API call fails.
+    const previousApplications = applications;
+
+    // 2. Optimistic update: move the card immediately in local state for instant drag-and-drop feedback.
+    setApplications((prev) =>
+      prev.map((application) =>
+        application._id === applicationId
+          ? { ...application, status: newStatus }
+          : application
+      )
+    );
+
+    try {
+      // 3. Persist the new status to the backend.
+      await api.put(`/applications/${applicationId}`, { status: newStatus });
+      // 4. Refresh summary stats after a successful move so counts and the chart stay in sync.
+      refreshStats();
+    } catch (error) {
+      // 5. Rollback: revert local state to the snapshot and notify the user if the server update failed.
+      setApplications(previousApplications);
+      const apiMessage = error.response?.data?.message;
+      showToast(apiMessage || 'Failed to move application. Please try again.', 'error');
+    }
+  }
+
   // Deletes an application by ID, shows a toast, and refreshes both the application list and stats.
   async function handleDeleteApplication(applicationId) {
     setErrorMessage('');
@@ -178,8 +237,8 @@ function DashboardPage() {
       await api.delete(`/applications/${applicationId}`);
       showToast('Application deleted', 'success');
 
-      // Step back one page if we just deleted the only remaining item on a later page.
-      if (applications.length === 1 && page > 1) {
+      // Step back one page if we just deleted the only remaining item on a later page in list view.
+      if (viewMode === 'list' && applications.length === 1 && page > 1) {
         setPage(page - 1);
       } else {
         await fetchApplications();
@@ -194,7 +253,8 @@ function DashboardPage() {
     }
   }
 
-  const hasActiveFilters = Boolean(debouncedSearch || statusFilter);
+  const isBoardView = viewMode === 'board';
+  const hasActiveFilters = Boolean(debouncedSearch || (!isBoardView && statusFilter));
 
   return (
     <div className="dashboard-content">
@@ -207,6 +267,27 @@ function DashboardPage() {
         </div>
 
         <div className="header-actions">
+          <div className="view-toggle" role="group" aria-label="View mode">
+            <button
+              type="button"
+              className={viewMode === 'list' ? 'view-toggle-btn is-active' : 'view-toggle-btn'}
+              onClick={() => handleViewModeChange('list')}
+              aria-pressed={viewMode === 'list'}
+            >
+              <LayoutList size={15} aria-hidden="true" />
+              <span>List</span>
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'board' ? 'view-toggle-btn is-active' : 'view-toggle-btn'}
+              onClick={() => handleViewModeChange('board')}
+              aria-pressed={viewMode === 'board'}
+            >
+              <Kanban size={15} aria-hidden="true" />
+              <span>Board</span>
+            </button>
+          </div>
+
           <button
             type="button"
             className="btn btn-primary"
@@ -227,6 +308,7 @@ function DashboardPage() {
         onStatusChange={handleStatusChange}
         sortValue={sortBy}
         onSortChange={handleSortChange}
+        showStatusFilter={!isBoardView}
       />
 
       {errorMessage && (
@@ -239,7 +321,11 @@ function DashboardPage() {
       )}
 
       {isLoading ? (
-        <ApplicationSkeletonGrid count={PAGE_SIZE} />
+        isBoardView ? (
+          <BoardSkeleton />
+        ) : (
+          <ApplicationSkeletonGrid count={PAGE_SIZE} />
+        )
       ) : applications.length === 0 ? (
         <div className="state-box empty-state">
           <div className="empty-state-icon" aria-hidden="true">
@@ -276,6 +362,13 @@ function DashboardPage() {
             </>
           )}
         </div>
+      ) : isBoardView ? (
+        <BoardView
+          applications={applications}
+          onStatusChange={handleMoveApplication}
+          onEdit={handleOpenEditModal}
+          onDelete={handleDeleteApplication}
+        />
       ) : (
         <>
           <section className="applications-grid" aria-label="Applications list">
