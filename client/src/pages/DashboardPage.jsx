@@ -1,6 +1,6 @@
 // Protected dashboard page that coordinates fetching, filtering, creating, editing, and deleting applications.
 
-import { Briefcase, Kanban, LayoutList, Plus, SearchX } from 'lucide-react';
+import { Briefcase, Download, Kanban, LayoutList, Plus, SearchX } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/axios.js';
 import ApplicationCard from '../components/ApplicationCard.jsx';
@@ -10,6 +10,7 @@ import Pagination from '../components/Pagination.jsx';
 import { ApplicationSkeletonGrid, BoardSkeleton } from '../components/SkeletonCards.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import exportApplicationsToCsv from '../utils/exportCsv.js';
 
 // Split drag-and-drop (@hello-pangea/dnd) so List view users do not download the board bundle.
 const BoardView = lazy(() => import('../components/BoardView.jsx'));
@@ -46,6 +47,7 @@ function DashboardPage() {
   const [sortBy, setSortBy] = useState('newest');
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -234,6 +236,28 @@ function DashboardPage() {
     }
   }
 
+  // Exports all user applications to CSV while showing loading state and a result toast.
+  async function handleExportCsv() {
+    setIsExporting(true);
+
+    try {
+      const exportedCount = await exportApplicationsToCsv();
+      if (exportedCount === 0) {
+        showToast('No applications to export.', 'error');
+      } else {
+        showToast(
+          `Exported ${exportedCount} ${exportedCount === 1 ? 'application' : 'applications'} to CSV.`,
+          'success'
+        );
+      }
+    } catch (error) {
+      const apiMessage = error.response?.data?.message;
+      showToast(apiMessage || 'Failed to export applications. Please try again.', 'error');
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
   // Deletes an application by ID, shows a toast, and refreshes both the application list and stats.
   async function handleDeleteApplication(applicationId) {
     setErrorMessage('');
@@ -292,6 +316,26 @@ function DashboardPage() {
               <span>Board</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleExportCsv}
+            disabled={isExporting}
+            aria-busy={isExporting}
+          >
+            {isExporting ? (
+              <>
+                <Spinner size="sm" />
+                <span>Exporting...</span>
+              </>
+            ) : (
+              <>
+                <Download size={16} aria-hidden="true" />
+                <span>Export CSV</span>
+              </>
+            )}
+          </button>
 
           <button
             type="button"
