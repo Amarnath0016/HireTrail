@@ -12,6 +12,8 @@ import healthRoutes from './routes/healthRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
 
 const app = express();
+// Render sits behind a reverse proxy, so trust the first proxy to read the real client IP for rate limiting.
+app.set('trust proxy', 1);
 
 // Set security-related HTTP headers (and hide X-Powered-By) to harden against common web attacks.
 app.use(helmet());
