@@ -21,7 +21,7 @@
   --gray-900: #111827;
   --white: #ffffff;
 
-  --bg-app: #f8fafc;
+  --bg-app: #f4f6fb;
   --bg-surface: #ffffff;
   --border-color: #e2e8f0;
   --border-strong: #cbd5e1;
@@ -56,9 +56,9 @@
   --radius-lg: 12px;
   --radius-full: 9999px;
 
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
   --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.16);
 }
 
@@ -77,6 +77,12 @@ body {
   line-height: 1.5;
   color: var(--gray-800);
   background-color: var(--bg-app);
+  background-image: radial-gradient(
+    ellipse 80% 340px at 50% 0%,
+    rgba(79, 70, 229, 0.08),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -101,7 +107,7 @@ body {
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4) var(--space-10);
+  padding: var(--space-8) var(--space-4) var(--space-10);
   flex: 1;
 }
 
@@ -111,14 +117,21 @@ body {
   padding: var(--space-10) var(--space-4);
 }
 
-/* Sticky top navigation bar, brand logo, and user avatar pill. */
+/* Sticky top navigation bar with a subtle indigo gradient accent line underneath. */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border-color);
+}
+
+.navbar::after {
+  content: '';
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--primary) 0%, #6366f1 50%, #38bdf8 100%);
 }
 
 .navbar-inner {
@@ -741,6 +754,13 @@ a:focus-visible {
   margin-bottom: var(--space-6);
 }
 
+.dashboard-greeting {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--primary);
+  margin-bottom: var(--space-1);
+}
+
 .dashboard-header h1 {
   font-size: 1.5rem;
   font-weight: 700;
@@ -1128,6 +1148,7 @@ a:focus-visible {
 .summary-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
+  border-top-width: 3px;
   border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   display: flex;
@@ -1135,6 +1156,29 @@ a:focus-visible {
   align-items: center;
   gap: var(--space-4);
   box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Colored top border accents matching each stat card's icon tone. */
+.summary-card-indigo {
+  border-top-color: #4f46e5;
+}
+
+.summary-card-amber {
+  border-top-color: #d97706;
+}
+
+.summary-card-green {
+  border-top-color: #16a34a;
+}
+
+.summary-card-blue {
+  border-top-color: #2563eb;
 }
 
 .stat-icon {
@@ -1211,7 +1255,43 @@ a:focus-visible {
 
 .chart-wrapper {
   width: 100%;
-  height: 220px;
+  height: 260px;
+}
+
+/* Empty state styling inside the upcoming follow-ups card. */
+.followup-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  min-height: 220px;
+}
+
+.followup-empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-1);
+}
+
+.followup-empty-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.followup-empty-hint {
+  max-width: 240px;
+  font-size: 0.825rem;
+  color: var(--gray-500);
 }
 
 .panel-empty {
@@ -1556,7 +1636,7 @@ a:focus-visible {
 /* Responsive breakpoint for tablets and small laptops (640px and up). */
 @media (min-width: 640px) {
   .layout-main {
-    padding: var(--space-8) var(--space-6) var(--space-10);
+    padding: var(--space-10) var(--space-6) var(--space-10);
   }
 
   .navbar-inner {
@@ -1651,6 +1731,6 @@ a:focus-visible {
   }
 
   .stats-panels {
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: 2fr 1fr;
   }
 }

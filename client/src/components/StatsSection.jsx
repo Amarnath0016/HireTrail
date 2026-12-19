@@ -1,6 +1,6 @@
 // Displays four summary stat cards, a status bar chart, and upcoming follow-ups from GET /api/stats.
 
-import { Award, BellRing, Briefcase, CalendarClock } from 'lucide-react';
+import { Award, Bell, BellRing, Briefcase, CalendarClock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   Bar,
@@ -132,7 +132,7 @@ function StatsSection({ refreshTrigger }) {
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="summary-card">
+            <div key={card.label} className={`summary-card summary-card-${card.tone}`}>
               <div className={`stat-icon stat-icon-${card.tone}`} aria-hidden="true">
                 <Icon size={20} strokeWidth={2} />
               </div>
@@ -149,7 +149,7 @@ function StatsSection({ refreshTrigger }) {
         <div className="stats-panel">
           <h2 className="panel-title">Applications by Status</h2>
           <div className="chart-wrapper">
-            <ResponsiveContainer width="100%" height={220}>
+            <ResponsiveContainer width="100%" height={260}>
               <BarChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                 <XAxis
@@ -189,7 +189,15 @@ function StatsSection({ refreshTrigger }) {
         <div className="stats-panel">
           <h2 className="panel-title">Upcoming Follow-ups (Next 7 Days)</h2>
           {followUps.length === 0 ? (
-            <p className="panel-empty">No follow-ups scheduled in the next 7 days.</p>
+            <div className="followup-empty">
+              <span className="followup-empty-icon" aria-hidden="true">
+                <Bell size={20} />
+              </span>
+              <p className="followup-empty-title">You&apos;re all caught up</p>
+              <p className="followup-empty-hint">
+                Set a follow-up date on an application to see reminders here.
+              </p>
+            </div>
           ) : (
             <ul className="followup-list">
               {followUps.map((item) => (
