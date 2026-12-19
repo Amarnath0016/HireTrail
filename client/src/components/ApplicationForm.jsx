@@ -1,7 +1,11 @@
 // Modal form component for creating a new application or editing an existing one.
 
-import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import APPLICATION_STATUSES from '../constants/applicationStatuses.js';
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 // Converts an ISO date string into YYYY-MM-DD format for HTML date inputs.
 function toDateInputValue(dateValue) {
@@ -42,6 +46,7 @@ function ApplicationForm({ initialData, onSubmit, onClose }) {
   const [formData, setFormData] = useState(() => buildInitialFormData(initialData));
   const [errorMessage, setErrorMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const modalRef = useRef(null);
 
   const isEditMode = Boolean(initialData?._id);
 
@@ -50,6 +55,54 @@ function ApplicationForm({ initialData, onSubmit, onClose }) {
     setFormData(buildInitialFormData(initialData));
     setErrorMessage('');
   }, [initialData]);
+
+  // Traps keyboard focus inside the dialog, closes on Escape, and restores focus when closed.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    const modalElement = modalRef.current;
+
+    if (modalElement) {
+      const firstInput = modalElement.querySelector('input, select, textarea, button');
+      firstInput?.focus();
+    }
+
+    // Intercepts Escape to close and Tab/Shift+Tab to wrap focus between the modal edges.
+    function handleKeyDown(event) {
+      if (event.key === 'Escape' && !isSaving) {
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !modalElement) {
+        return;
+      }
+
+      const focusable = Array.from(modalElement.querySelectorAll(FOCUSABLE_SELECTOR));
+      if (focusable.length === 0) {
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
+    };
+  }, [onClose, isSaving]);
 
   // Updates a single form field by its input name attribute.
   function handleChange(event) {
@@ -105,10 +158,22 @@ function ApplicationForm({ initialData, onSubmit, onClose }) {
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true">
-      <div className="modal-card">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="application-modal-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !isSaving) {
+          onClose();
+        }
+      }}
+    >
+      <div className="modal-card" ref={modalRef}>
         <div className="modal-header">
-          <h2>{isEditMode ? 'Edit Application' : 'Add Application'}</h2>
+          <h2 id="application-modal-title">
+            {isEditMode ? 'Edit Application' : 'Add Application'}
+          </h2>
           <button
             type="button"
             className="btn-close"
@@ -116,7 +181,7 @@ function ApplicationForm({ initialData, onSubmit, onClose }) {
             disabled={isSaving}
             aria-label="Close modal"
           >
-            x
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 

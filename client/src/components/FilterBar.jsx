@@ -10,6 +10,7 @@ function FilterBar({
   onStatusChange,
   sortValue,
   onSortChange,
+  showStatusFilter = true,
 }) {
   return (
     <section className="filter-bar" aria-label="Filter applications">
@@ -27,18 +28,20 @@ function FilterBar({
       </div>
 
       <div className="filter-controls">
-        <select
-          aria-label="Filter by status"
-          value={statusValue}
-          onChange={(event) => onStatusChange(event.target.value)}
-        >
-          <option value="">All statuses</option>
-          {APPLICATION_STATUSES.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        {showStatusFilter && (
+          <select
+            aria-label="Filter by status"
+            value={statusValue}
+            onChange={(event) => onStatusChange(event.target.value)}
+          >
+            <option value="">All statuses</option>
+            {APPLICATION_STATUSES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
 
         <select
           aria-label="Sort applications"

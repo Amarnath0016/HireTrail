@@ -1,6 +1,9 @@
-// Displays a single job or internship application card with edit and delete confirmation controls.
+// Displays a single job or internship application card with status dot, urgency tag, and edit/delete controls.
 
+import { Banknote, Calendar, Clock, ExternalLink, MapPin } from 'lucide-react';
 import { useState } from 'react';
+
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 // Formats an ISO date string into a readable short date for display on the card.
 function formatDisplayDate(dateValue) {
@@ -11,10 +14,45 @@ function formatDisplayDate(dateValue) {
   return new Date(dateValue).toLocaleDateString();
 }
 
-// Component responsibility: renders one application summary card, status badge, and inline delete confirmation.
+// Extracts the uppercase first letter of the company name for the circular card avatar.
+function getCompanyInitial(company) {
+  const trimmed = (company || '').trim();
+  return trimmed ? trimmed[0].toUpperCase() : '?';
+}
+
+// Determines whether a follow-up date is overdue or due within 2 days using UTC calendar days.
+function getFollowUpUrgency(followUpDate, status) {
+  // Ignore follow-up urgency once an application reaches a final outcome (offer or rejected).
+  if (!followUpDate || status === 'offer' || status === 'rejected') {
+    return null;
+  }
+
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const dueDate = new Date(followUpDate);
+  const dueUtc = Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth(), dueDate.getUTCDate());
+
+  // Compare whole UTC days so date-only values for today count as "due soon" rather than overdue.
+  const diffDays = Math.round((dueUtc - todayUtc) / MS_PER_DAY);
+
+  if (diffDays < 0) {
+    return 'overdue';
+  }
+
+  if (diffDays <= 2) {
+    return 'due-soon';
+  }
+
+  return null;
+}
+
+// Component responsibility: renders one application card, status badge with dot, urgency tag, and inline delete confirmation.
 function ApplicationCard({ application, onEdit, onDelete }) {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const urgency = getFollowUpUrgency(application.followUpDate, application.status);
+  const companyInitial = getCompanyInitial(application.company);
 
   // Confirms deletion with the parent handler and keeps the button disabled while the request runs.
   async function handleConfirmDelete() {
@@ -30,26 +68,59 @@ function ApplicationCard({ application, onEdit, onDelete }) {
   return (
     <article className="application-card">
       <div className="card-header">
-        <div>
-          <h2 className="card-role">{application.role}</h2>
-          <p className="card-company">{application.company}</p>
+        <div className="card-identity">
+          <span className="company-avatar" aria-hidden="true">
+            {companyInitial}
+          </span>
+          <div className="card-heading">
+            <h2 className="card-role">{application.role}</h2>
+            <p className="card-company">{application.company}</p>
+          </div>
         </div>
+
         <span className={`status-badge status-${application.status}`}>
+          <span className="status-dot" aria-hidden="true" />
           {application.status}
         </span>
       </div>
 
+      {urgency && (
+        <div className="card-urgency-row">
+          <span className={`urgency-tag urgency-${urgency}`}>
+            <Clock size={12} aria-hidden="true" />
+            {urgency === 'overdue' ? 'Overdue' : 'Due soon'}
+          </span>
+        </div>
+      )}
+
       <div className="card-details">
-        {application.location && <p>Location: {application.location}</p>}
-        {application.salary && <p>Salary: {application.salary}</p>}
+        {application.location && (
+          <p className="card-detail-row">
+            <MapPin size={14} className="detail-icon" aria-hidden="true" />
+            <span>{application.location}</span>
+          </p>
+        )}
+        {application.salary && (
+          <p className="card-detail-row">
+            <Banknote size={14} className="detail-icon" aria-hidden="true" />
+            <span>{application.salary}</span>
+          </p>
+        )}
         {application.appliedDate && (
-          <p>Applied: {formatDisplayDate(application.appliedDate)}</p>
+          <p className="card-detail-row">
+            <Calendar size={14} className="detail-icon" aria-hidden="true" />
+            <span>Applied {formatDisplayDate(application.appliedDate)}</span>
+          </p>
         )}
         {application.followUpDate && (
-          <p>Follow up: {formatDisplayDate(application.followUpDate)}</p>
+          <p className="card-detail-row">
+            <Clock size={14} className="detail-icon" aria-hidden="true" />
+            <span>Follow up {formatDisplayDate(application.followUpDate)}</span>
+          </p>
         )}
         {application.jobLink && (
-          <p>
+          <p className="card-detail-row">
+            <ExternalLink size={14} className="detail-icon" aria-hidden="true" />
             <a href={application.jobLink} target="_blank" rel="noreferrer">
               View job posting
             </a>
@@ -65,7 +136,7 @@ function ApplicationCard({ application, onEdit, onDelete }) {
             <span>Delete this application?</span>
             <button
               type="button"
-              className="btn-danger"
+              className="btn btn-danger btn-sm"
               onClick={handleConfirmDelete}
               disabled={isDeleting}
             >
@@ -73,7 +144,7 @@ function ApplicationCard({ application, onEdit, onDelete }) {
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn btn-secondary btn-sm"
               onClick={() => setIsConfirmingDelete(false)}
               disabled={isDeleting}
             >
@@ -84,14 +155,14 @@ function ApplicationCard({ application, onEdit, onDelete }) {
           <>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn btn-secondary btn-sm"
               onClick={() => onEdit(application)}
             >
               Edit
             </button>
             <button
               type="button"
-              className="btn-danger-outline"
+              className="btn btn-danger-outline btn-sm"
               onClick={() => setIsConfirmingDelete(true)}
             >
               Delete

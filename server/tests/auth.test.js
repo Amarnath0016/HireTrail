@@ -88,4 +88,35 @@ describe('Auth API', () => {
     expect(response.status).toBe(401);
     expect(response.body.success).toBe(false);
   });
+
+  // Scenario: Submitting a password longer than bcrypt's 72-character limit fails validation with 400.
+  test('returns 400 when password exceeds 72 characters on register', async () => {
+    const response = await request(app).post('/api/auth/register').send({
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      password: 'a'.repeat(73),
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+    expect(response.body.message).toContain('72');
+  });
+
+  // Scenario: Sending more than 10 login attempts does not trigger HTTP 429 when NODE_ENV is test.
+  test('disables auth rate limiting when NODE_ENV is test', async () => {
+    const responses = [];
+
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const response = await request(app).post('/api/auth/login').send({
+        email: 'nobody@example.com',
+        password: 'password123',
+      });
+      responses.push(response);
+    }
+
+    for (const response of responses) {
+      expect(response.status).toBe(401);
+      expect(response.status).not.toBe(429);
+    }
+  });
 });

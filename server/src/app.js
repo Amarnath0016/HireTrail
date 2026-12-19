@@ -2,13 +2,24 @@
 
 import cors from 'cors';
 import express from 'express';
+import helmet from 'helmet';
+import morgan from 'morgan';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { generalLimiter } from './middleware/rateLimiters.js';
 import applicationRoutes from './routes/applicationRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
 
 const app = express();
+
+// Set security-related HTTP headers (and hide X-Powered-By) to harden against common web attacks.
+app.use(helmet());
+
+// Log HTTP requests in development only to avoid noisy logs or overhead in production and tests.
+if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
 
 // Builds the list of allowed frontend origins from CLIENT_URL with trailing slashes removed.
 function getAllowedOrigins() {
@@ -45,7 +56,11 @@ app.use(
   })
 );
 
-app.use(express.json());
+// Apply general rate limiting across all API routes before body parsing to reduce request flooding.
+app.use('/api', generalLimiter);
+
+// Cap JSON payload size to prevent large request bodies from exhausting memory.
+app.use(express.json({ limit: '10kb' }));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);

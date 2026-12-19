@@ -1,9 +1,11 @@
-// Displays application summary cards, a status bar chart, and upcoming follow-ups from GET /api/stats.
+// Displays four summary stat cards, a status bar chart, and upcoming follow-ups from GET /api/stats.
 
+import { Award, BellRing, Briefcase, CalendarClock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   Cell,
   ResponsiveContainer,
   Tooltip,
@@ -12,6 +14,7 @@ import {
 } from 'recharts';
 import api from '../api/axios.js';
 import APPLICATION_STATUSES from '../constants/applicationStatuses.js';
+import { StatsSkeleton } from './SkeletonCards.jsx';
 
 const STATUS_BAR_COLORS = {
   wishlist: '#6b7280',
@@ -30,7 +33,7 @@ function formatFollowUpDate(dateValue) {
   return new Date(dateValue).toLocaleDateString();
 }
 
-// Component responsibility: fetches GET /api/stats and renders summary cards, a Recharts bar chart, and upcoming follow-ups.
+// Component responsibility: fetches GET /api/stats and renders stat cards, status chart, and upcoming follow-ups.
 function StatsSection({ refreshTrigger }) {
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,7 +70,7 @@ function StatsSection({ refreshTrigger }) {
   }, [refreshTrigger]);
 
   if (isLoading && !stats) {
-    return <section className="stats-section state-box">Loading stats...</section>;
+    return <StatsSkeleton />;
   }
 
   if (errorMessage && !stats) {
@@ -81,6 +84,33 @@ function StatsSection({ refreshTrigger }) {
   if (!stats) {
     return null;
   }
+
+  const statCards = [
+    {
+      label: 'Total',
+      value: stats.totalApplications,
+      icon: Briefcase,
+      tone: 'indigo',
+    },
+    {
+      label: 'Interviews',
+      value: stats.statusCounts?.interview || 0,
+      icon: CalendarClock,
+      tone: 'amber',
+    },
+    {
+      label: 'Offers',
+      value: stats.statusCounts?.offer || 0,
+      icon: Award,
+      tone: 'green',
+    },
+    {
+      label: 'Follow-ups this week',
+      value: stats.upcomingFollowUps || 0,
+      icon: BellRing,
+      tone: 'blue',
+    },
+  ];
 
   const chartData = APPLICATION_STATUSES.map((statusOption) => ({
     status: statusOption.value,
@@ -98,25 +128,21 @@ function StatsSection({ refreshTrigger }) {
         </div>
       )}
 
-      {isLoading && <p className="dashboard-subtitle">Refreshing stats...</p>}
-
       <div className="summary-cards">
-        <div className="summary-card">
-          <span className="summary-label">Total Applications</span>
-          <strong className="summary-value">{stats.totalApplications}</strong>
-        </div>
-
-        <div className="summary-card">
-          <span className="summary-label">Interviews</span>
-          <strong className="summary-value">
-            {stats.statusCounts?.interview || 0}
-          </strong>
-        </div>
-
-        <div className="summary-card">
-          <span className="summary-label">Offers</span>
-          <strong className="summary-value">{stats.statusCounts?.offer || 0}</strong>
-        </div>
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div key={card.label} className="summary-card">
+              <div className={`stat-icon stat-icon-${card.tone}`} aria-hidden="true">
+                <Icon size={20} strokeWidth={2} />
+              </div>
+              <div className="stat-text">
+                <span className="summary-label">{card.label}</span>
+                <strong className="summary-value">{card.value}</strong>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="stats-panels">
@@ -124,15 +150,34 @@ function StatsSection({ refreshTrigger }) {
           <h2 className="panel-title">Applications by Status</h2>
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+              <BarChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fill: '#6b7280' }}
+                  axisLine={{ stroke: '#e2e8f0' }}
+                  tickLine={false}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 12, fill: '#6b7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: '#f3f4f6' }}
+                  contentStyle={{
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                    fontSize: '0.85rem',
+                  }}
+                />
+                <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={48}>
                   {chartData.map((entry) => (
                     <Cell
                       key={entry.status}
-                      fill={STATUS_BAR_COLORS[entry.status] || '#2563eb'}
+                      fill={STATUS_BAR_COLORS[entry.status] || '#4f46e5'}
                     />
                   ))}
                 </Bar>
