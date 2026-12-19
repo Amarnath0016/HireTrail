@@ -9,6 +9,7 @@ import FilterBar from '../components/FilterBar.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { ApplicationSkeletonGrid, BoardSkeleton } from '../components/SkeletonCards.jsx';
 import Spinner from '../components/Spinner.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import exportApplicationsToCsv from '../utils/exportCsv.js';
 
@@ -32,8 +33,20 @@ function getInitialViewMode() {
   }
 }
 
+// Extracts the user's first name for a concise greeting above the dashboard heading.
+function getFirstName(user) {
+  const fullName = (user?.name || '').trim();
+  if (fullName) {
+    return fullName.split(/\s+/)[0];
+  }
+
+  const emailPrefix = (user?.email || '').split('@')[0];
+  return emailPrefix || '';
+}
+
 // Component responsibility: manages dashboard state and connects List/Board views, ApplicationForm, FilterBar, and Pagination.
 function DashboardPage() {
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [viewMode, setViewMode] = useState(getInitialViewMode);
   const [applications, setApplications] = useState([]);
@@ -284,11 +297,15 @@ function DashboardPage() {
 
   const isBoardView = viewMode === 'board';
   const hasActiveFilters = Boolean(debouncedSearch || (!isBoardView && statusFilter));
+  const firstName = getFirstName(user);
 
   return (
     <div className="dashboard-content">
       <header className="dashboard-header">
         <div>
+          <p className="dashboard-greeting">
+            {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
+          </p>
           <h1>Applications</h1>
           <p className="dashboard-subtitle">
             Track your job and internship pipeline in one place.
@@ -366,6 +383,7 @@ function DashboardPage() {
         sortValue={sortBy}
         onSortChange={handleSortChange}
         showStatusFilter={!isBoardView}
+        showSort={!isBoardView}
       />
 
       {errorMessage && (
@@ -431,7 +449,6 @@ function DashboardPage() {
             applications={applications}
             onStatusChange={handleMoveApplication}
             onEdit={handleOpenEditModal}
-            onDelete={handleDeleteApplication}
           />
         </Suspense>
       ) : (

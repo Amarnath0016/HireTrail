@@ -3,6 +3,7 @@
 import { Compass, LogOut } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 // Builds up to two uppercase initials from the user's name or email for the avatar circle.
 function getUserInitials(name, email) {
@@ -33,6 +34,8 @@ function Navbar() {
         </Link>
 
         <div className="navbar-user">
+          <ThemeToggle />
+
           <div className="user-pill">
             <span className="user-avatar" aria-hidden="true">
               {initials}

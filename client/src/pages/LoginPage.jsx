@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import Spinner from '../components/Spinner.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -89,6 +90,9 @@ function LoginPage() {
       <AuthBrandPanel />
 
       <div className="auth-form-panel">
+        <div className="auth-theme-toggle">
+          <ThemeToggle />
+        </div>
         <section className="auth-card" aria-labelledby="login-heading">
           <h1 id="login-heading" className="auth-title">
             Sign in to HireTrail
