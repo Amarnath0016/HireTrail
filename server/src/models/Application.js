@@ -57,6 +57,15 @@ const applicationSchema = new mongoose.Schema(
   }
 );
 
+// Supports listing a user's applications newest-first and counting recent additions in stats.
+applicationSchema.index({ user: 1, createdAt: -1 });
+
+// Supports filtering a user's applications by status and grouping status counts in stats.
+applicationSchema.index({ user: 1, status: 1 });
+
+// Supports sorting by followUpDate and finding upcoming follow-ups in stats.
+applicationSchema.index({ user: 1, followUpDate: 1 });
+
 const Application = mongoose.model('Application', applicationSchema);
 
 export { APPLICATION_STATUSES };
