@@ -383,6 +383,7 @@ function DashboardPage() {
         sortValue={sortBy}
         onSortChange={handleSortChange}
         showStatusFilter={!isBoardView}
+        showSort={!isBoardView}
       />
 
       {errorMessage && (
@@ -448,7 +449,6 @@ function DashboardPage() {
             applications={applications}
             onStatusChange={handleMoveApplication}
             onEdit={handleOpenEditModal}
-            onDelete={handleDeleteApplication}
           />
         </Suspense>
       ) : (

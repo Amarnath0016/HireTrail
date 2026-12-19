@@ -1,8 +1,9 @@
 // Kanban board view displaying applications grouped into five draggable status columns.
 
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
+import { ArrowDownToLine } from 'lucide-react';
 import APPLICATION_STATUSES from '../constants/applicationStatuses.js';
-import ApplicationCard from './ApplicationCard.jsx';
+import BoardCard from './BoardCard.jsx';
 
 // Groups applications into buckets keyed by status value so each board column renders its own cards.
 function groupApplicationsByStatus(applications) {
@@ -22,7 +23,7 @@ function groupApplicationsByStatus(applications) {
 }
 
 // Component responsibility: renders five droppable status columns and forwards cross-column drops to the parent.
-function BoardView({ applications, onStatusChange, onEdit, onDelete }) {
+function BoardView({ applications, onStatusChange, onEdit }) {
   const groupedApplications = groupApplicationsByStatus(applications);
 
   // Ignores drops outside a column or in the same column, and triggers status update on cross-column moves.
@@ -43,7 +44,7 @@ function BoardView({ applications, onStatusChange, onEdit, onDelete }) {
           const columnApplications = groupedApplications[column.value] || [];
 
           return (
-            <div key={column.value} className="board-column">
+            <div key={column.value} className={`board-column board-column-${column.value}`}>
               <header className="board-column-header">
                 <div className="board-column-title">
                   <span
@@ -67,7 +68,10 @@ function BoardView({ applications, onStatusChange, onEdit, onDelete }) {
                     }
                   >
                     {columnApplications.length === 0 && !snapshot.isDraggingOver && (
-                      <p className="board-column-empty">No applications</p>
+                      <div className="board-column-empty">
+                        <ArrowDownToLine size={16} aria-hidden="true" />
+                        <span>Drop here</span>
+                      </div>
                     )}
 
                     {columnApplications.map((application, index) => (
@@ -87,11 +91,7 @@ function BoardView({ applications, onStatusChange, onEdit, onDelete }) {
                                 : 'board-card-wrapper'
                             }
                           >
-                            <ApplicationCard
-                              application={application}
-                              onEdit={onEdit}
-                              onDelete={onDelete}
-                            />
+                            <BoardCard application={application} onEdit={onEdit} />
                           </div>
                         )}
                       </Draggable>

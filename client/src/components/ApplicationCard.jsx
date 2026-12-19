@@ -174,4 +174,5 @@ function ApplicationCard({ application, onEdit, onDelete }) {
   );
 }
 
+export { formatDisplayDate, getCompanyInitial, getFollowUpUrgency };
 export default ApplicationCard;
